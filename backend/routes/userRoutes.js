@@ -26,20 +26,33 @@ router.post('/', upload.single('photo'), async(req, res) => {
     await user.save();
     res.json(user);
 });
-router.get('/', async ( req, res) => {
-    const filter = {};
-    if(req.query.name){
-        filter.name = new RegExp(req.query.name, 'i');
-    }
-    const page = parseInt(req.query.page) || 1;
-    const per = 5;
-    const total = await User.countDocuments(filter);
-    const users = await User.find(filter)
-    .skip((page - 1) * per)
-    .limit(per)
-    .sort({createdAt: -1});
-    res.json({ usres, total, page, per});
+// router.get('/', async ( req, res) => {
+//     const filter = {};
+//     if(req.query.name){
+//         filter.name = new RegExp(req.query.name, 'i');
+//     }
+//     const page = parseInt(req.query.page) || 1;
+//     const per = 5;
+//     const total = await User.countDocuments(filter);
+//     const users = await User.find(filter)
+//     .skip((page - 1) * per)
+//     .limit(per)
+//     .sort({createdAt: -1});
+//     res.json({ usres, total, page, per});
     
+// });
+router.get('/users', async (req, res) => {
+  const page = parseInt(req.query.page) || 1;
+  const per = parseInt(req.query.perPage) || 5;
+  const name = req.query.name || '';
+
+  const filter = name ? { name: { $regex: name, $options: 'i' } } : {};
+  const total = await User.countDocuments(filter);
+  const users = await User.find(filter)
+    .skip((page - 1) * per)
+    .limit(per);
+
+  res.json({ users, total, page, per });
 });
 
 module.exports = router;

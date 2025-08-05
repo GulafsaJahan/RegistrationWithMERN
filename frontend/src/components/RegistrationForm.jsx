@@ -17,36 +17,65 @@ function RegistrationForm({ onSuccess }) {
   const [states, setStates] = useState([]);
   const [cities, setCities] = useState([]);
   const [errors, setErrors] = useState({});
-  const [tAndCEnabled, setTAndCEnabled] = useState(false);
+  // const [tAndCEnabled, setTAndCEnabled] = useState(false);
+
 
   useEffect(() => {
-    fetchStates()
+  fetchStates()
+    .then(res => {
+      const statesData = res.data.states || [];
+      setStates(statesData);
+    })
+    .catch(err => {
+      console.error('Error fetching states:', err);
+    });
+}, []);
+
+useEffect(() => {
+  if (form.state) {
+    fetchCities(form.state)
       .then(res => {
-        const statesData = res.data.states || res.data || [];
-        setStates(statesData);
+        const citiesData = res.data.cities || [];
+        setCities(citiesData);
       })
       .catch(err => {
-        console.error('Error fetching states:', err);
-        setStates([]);
+        console.error('Error fetching cities:', err);
+        setCities([]);
       });
-  }, []);
+  } else {
+    setCities([]);
+    setForm(f => ({ ...f, city: '' }));
+  }
+}, [form.state]);
 
-  useEffect(() => {
-    if (form.state) {
-      fetchCities(form.state)
-        .then(res => {
-          const citiesData = res.data.cities || res.data || [];
-          setCities(citiesData);
-        })
-        .catch(err => {
-          console.error('Error fetching cities:', err);
-          setCities([]);
-        });
-    } else {
-      setCities([]);
-      setForm(f => ({ ...f, city: '' }));
-    }
-  }, [form.state]);
+  // useEffect(() => {
+  //   fetchStates()
+  //     .then(res => {
+  //       const statesData = res.data.states || res.data || [];
+  //       setStates(statesData);
+  //     })
+  //     .catch(err => {
+  //       console.error('Error fetching states:', err);
+  //       setStates([]);
+  //     });
+  // }, []);
+
+  // useEffect(() => {
+  //   if (form.state) {
+  //     fetchCities(form.state)
+  //       .then(res => {
+  //         const citiesData = res.data.cities || res.data || [];
+  //         setCities(citiesData);
+  //       })
+  //       .catch(err => {
+  //         console.error('Error fetching cities:', err);
+  //         setCities([]);
+  //       });
+  //   } else {
+  //     setCities([]);
+  //     setForm(f => ({ ...f, city: '' }));
+  //   }
+  // }, [form.state]);
 
   const validate = () => {
     const e = {};
@@ -67,7 +96,7 @@ function RegistrationForm({ onSuccess }) {
 
     if (!form.city) e.city = 'Select City';
 
-    if (!form.agree) e.agree = 'You must agree to Terms';
+    if (!form.agree) e.agree = 'You must agree to Terms and Conditions';
 
     return e;
   };
@@ -77,12 +106,12 @@ function RegistrationForm({ onSuccess }) {
     const eObj = validate();
     setErrors(eObj);
 
-    if (Object.keys(eObj).length > 0) {
-      setTAndCEnabled(false);
-      return;
-    }
+    // if (Object.keys(eObj).length > 0) {
+    //   setTAndCEnabled(false);
+    //   return;
+    // }
 
-    setTAndCEnabled(true);
+    // setTAndCEnabled(true);
 
     const fd = new FormData();
     Object.entries(form).forEach(([k, v]) => {
@@ -241,7 +270,7 @@ function RegistrationForm({ onSuccess }) {
         <input
           className="form-check-input"
           type="checkbox"
-          disabled={!tAndCEnabled}
+          // disabled={!tAndCEnabled}
           checked={form.agree}
           onChange={e => setForm({ ...form, agree: e.target.checked })}
         />

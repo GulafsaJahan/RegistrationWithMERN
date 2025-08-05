@@ -10,6 +10,7 @@ export default function UserList() {
 
   useEffect(() => {
     fetchUsers(filter, page, per).then(res => {
+      console.log("Fetched users:", res.data);
       setUsers(res.data.users);
       setTotal(res.data.total);
     });
